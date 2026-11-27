@@ -293,3 +293,51 @@ public:
     }
 };
 **
+
+class Solution {
+public:
+    int maximumSaleItems(vector<vector<int>>& items, int budget) {
+        int n = items.size();
+        const int NEG = -1e9;
+
+        vector<int> dp(budget + 1, NEG);
+        dp[0] = 0;
+
+        for (int i = 0; i < n; i++) {
+            int factor = items[i][0];
+            int price = items[i][1];
+
+            // Count free items obtained from the first purchase.
+            int freeCount = 0;
+
+            for (int j = 0; j < n; j++) {
+                if (i != j && items[j][0] % factor == 0) {
+                    freeCount++;
+                }
+            }
+
+            vector<int> prev = dp;
+            vector<int> buy(budget + 1, NEG);
+
+            for (int b = price; b <= budget; b++) {
+
+                // First purchase: gain purchased + free items.
+                if (prev[b - price] != NEG) {
+                    buy[b] = prev[b - price] + 1 + freeCount;
+                }
+
+                // Additional purchase: gain only one item.
+                if (buy[b - price] != NEG) {
+                    buy[b] = max(buy[b], buy[b - price] + 1);
+                }
+            }
+
+            // Either skip this item or purchase it.
+            for (int b = 0; b <= budget; b++) {
+                dp[b] = max(dp[b], buy[b]);
+            }
+        }
+
+        return *max_element(dp.begin(), dp.end());
+    }
+};
