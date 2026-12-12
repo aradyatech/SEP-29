@@ -145,6 +145,40 @@ public:
                 i0++;
             }
 
+class Solution {
+public:
+    long long maxProduct(vector<int>& nums) {
+        int n = nums.size();
+        sort(nums.begin(), nums.end());
+
+        long long ans = 0;
+
+        // Maximum product using one replaced element
+        long long a = abs((long long)nums[0]);
+        long long b = abs((long long)nums[n - 1]);
+
+        // Find two largest absolute values
+        vector<long long> v;
+        for (int x : nums) {
+            v.push_back(abs((long long)x));
+        }
+
+        sort(v.begin(), v.end());
+
+        ans = 1LL * 100000 * v[n - 1] * v[n - 2];
+
+        // If n >= 4, we can preserve three original elements
+        if (n >= 4) {
+            long long p1 = 1LL * nums[n - 1] * nums[n - 2] * nums[n - 3];
+            long long p2 = 1LL * nums[0] * nums[1] * nums[n - 1];
+
+            ans = max(ans, max(p1, p2));
+        }
+
+        return ans;
+    }
+};
+
             j++;
         }
 
