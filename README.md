@@ -1,4 +1,4 @@
-
+<img width="953" height="479" alt="image" src="https://github.com/user-attachments/assets/340a8cab-f5cc-486a-b143-0ca624e7c715" />
 class Solution {
 public:
     int minimumBuckets(string hamsters) {
@@ -194,3 +194,59 @@ public:
         return i1 == m;
     }
 };
+!
+class Solution {
+public:
+    int countPyramids(vector<vector<int>>& grid) {
+        int m = grid.size();
+        int n = grid[0].size();
+
+        vector<vector<int>> dp(m, vector<int>(n, 0));
+        int ans = 0;
+
+        // Downward pyramids
+        for (int i = m - 1; i >= 0; i--) {
+            for (int j = 0; j < n; j++) {
+                if (grid[i][j] == 1) {
+                    dp[i][j] = 1;
+
+                    if (i + 1 < m && j > 0 && j + 1 < n) {
+                        dp[i][j] += min({
+                            dp[i + 1][j - 1],
+                            dp[i + 1][j],
+                            dp[i + 1][j + 1]
+                        });
+                    }
+
+                    ans += dp[i][j] - 1;
+                }
+            }
+        }
+
+        // Reset DP
+        for (auto &row : dp)
+            fill(row.begin(), row.end(), 0);
+
+        // Inverse (upward) pyramids
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
+                if (grid[i][j] == 1) {
+                    dp[i][j] = 1;
+
+                    if (i > 0 && j > 0 && j + 1 < n) {
+                        dp[i][j] += min({
+                            dp[i - 1][j - 1],
+                            dp[i - 1][j],
+                            dp[i - 1][j + 1]
+                        });
+                    }
+
+                    ans += dp[i][j] - 1;
+                }
+            }
+        }
+
+        return ans;
+    }
+};
+
