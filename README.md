@@ -1,4 +1,4 @@
-
+<img width="959" height="431" alt="image" src="https://github.com/user-attachments/assets/900f9c2f-cc3a-4bf6-872f-2249ab011c14" />
 class Solution {
 public:
     int minimumBuckets(string hamsters) {
@@ -392,3 +392,67 @@ public:
         return false;
     }
 };
+103
+
+class Solution {
+public:
+    unordered_set<string> vis;
+
+    bool dfs(string &s1, string &s2, int i, int j, int diff) {
+        if (i == s1.size() && j == s2.size())
+            return diff == 0;
+
+        string key = to_string(i) + "," + to_string(j) + "," + to_string(diff);
+
+        if (vis.count(key)) return false;
+        vis.insert(key);
+
+        // Process numbers in s1
+        int num = 0;
+        for (int k = i; k < s1.size() && k < i + 3; k++) {
+            if (!isdigit(s1[k])) break;
+
+            num = num * 10 + (s1[k] - '0');
+
+            if (dfs(s1, s2, k + 1, j, diff + num))
+                return true;
+        }
+
+        // Process numbers in s2
+        num = 0;
+        for (int k = j; k < s2.size() && k < j + 3; k++) {
+            if (!isdigit(s2[k])) break;
+
+            num = num * 10 + (s2[k] - '0');
+
+            if (dfs(s1, s2, i, k + 1, diff - num))
+                return true;
+        }
+
+        // Match extra characters
+        if (diff > 0 && j < s2.size() && isalpha(s2[j])) {
+            if (dfs(s1, s2, i, j + 1, diff - 1))
+                return true;
+        }
+
+        if (diff < 0 && i < s1.size() && isalpha(s1[i])) {
+            if (dfs(s1, s2, i + 1, j, diff + 1))
+                return true;
+        }
+
+        // Match equal letters
+        if (diff == 0 && i < s1.size() && j < s2.size() &&
+            isalpha(s1[i]) && isalpha(s2[j]) && s1[i] == s2[j]) {
+            if (dfs(s1, s2, i + 1, j + 1, 0))
+                return true;
+        }
+
+        return false;
+    }
+
+    bool possiblyEquals(string s1, string s2) {
+        vis.clear();
+        return dfs(s1, s2, 0, 0, 0);
+    }
+};
+
